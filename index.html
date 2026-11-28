@@ -35,17 +35,22 @@
   }
   .wrap{max-width:var(--max);margin:0 auto;padding:0 28px;}
   .rule-top{height:3px;background:var(--indigo);}
-  #overview,#methodology,#reports{scroll-margin-top:54px;}
+  #overview,#methodology,#signals,#reports{scroll-margin-top:54px;}
 
   /* ── Sticky section nav ─────────────────── */
   nav.subnav{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);}
-  nav.subnav .wrap{display:flex;gap:24px;padding-top:13px;padding-bottom:13px;}
+  nav.subnav .wrap{display:flex;gap:24px;padding-top:13px;padding-bottom:13px;position:relative;}
   nav.subnav a{
     font-size:13.5px;font-weight:500;color:var(--ink-soft);text-decoration:none;
-    padding-bottom:3px;border-bottom:2px solid transparent;transition:color .15s ease,border-color .15s ease;
+    padding-bottom:3px;transition:color .2s ease;
   }
   nav.subnav a:hover{color:var(--ink);}
-  nav.subnav a.active{color:var(--indigo);border-bottom-color:var(--indigo);}
+  nav.subnav a.active{color:var(--indigo);}
+  .nav-indicator{
+    position:absolute;bottom:0;height:2px;background:var(--indigo);
+    width:0;transform:translateX(0);
+    transition:transform .3s cubic-bezier(.4,0,.2,1), width .3s cubic-bezier(.4,0,.2,1);
+  }
 
   /* ── Masthead ───────────────────────────── */
   header.masthead{padding:56px 0 40px;border-bottom:1px solid var(--line);}
@@ -91,6 +96,50 @@
   }
   section.about p{max-width:66ch;color:var(--ink-soft);font-size:15px;margin:0;line-height:1.7;}
   section.about p + p{margin-top:14px;}
+
+  /* ── Signals ────────────────────────────── */
+  section.signals{padding:40px 0 44px;border-bottom:1px solid var(--line);}
+  section.signals h2{
+    font-family:var(--serif);font-weight:500;font-style:italic;
+    font-size:19px;margin:0 0 10px;color:var(--ink);
+  }
+  .signals-lede{max-width:66ch;color:var(--ink-soft);font-size:13px;line-height:1.6;margin:0 0 20px;}
+  .signal-row-wrap{position:relative;}
+  .signal-row{
+    display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;margin:0 -28px;
+    padding-left:28px;padding-right:28px;scroll-snap-type:x proximity;scroll-behavior:smooth;
+    -webkit-mask-image:linear-gradient(to right, transparent 0, #000 3%, #000 92%, transparent 100%);
+    mask-image:linear-gradient(to right, transparent 0, #000 3%, #000 92%, transparent 100%);
+  }
+  .signal-card{
+    flex:0 0 240px;scroll-snap-align:start;border:1px solid var(--line);border-left-width:3px;
+    border-radius:4px;background:#fff;padding:14px 15px 16px;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .signal-card:hover{box-shadow:0 2px 8px rgba(30,35,40,.06);}
+  .signal-card.l1{border-left-color:var(--indigo);}
+  .signal-card.l2{border-left-color:var(--ochre);}
+  .signal-tag{
+    display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;
+    border-radius:3px;margin-bottom:10px;letter-spacing:.01em;
+  }
+  .signal-tag.l1{background:var(--indigo-dim);color:var(--indigo);}
+  .signal-tag.l2{background:#F1E9D9;color:var(--ochre);}
+  .signal-card h3{
+    font-family:var(--serif);font-weight:600;font-size:14.5px;margin:0 0 6px;color:var(--ink);line-height:1.3;
+  }
+  .signal-card p{font-size:12px;color:var(--ink-soft);line-height:1.55;margin:0;}
+  .scroll-btn{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:5;
+    width:30px;height:30px;border-radius:50%;border:1px solid var(--line);
+    background:#fff;color:var(--ink);font-size:15px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 1px 4px rgba(30,35,40,.1);
+  }
+  .scroll-btn:hover{border-color:var(--indigo);color:var(--indigo);}
+  .scroll-btn.left{left:-6px;}
+  .scroll-btn.right{right:-6px;}
+  @media (max-width:640px){.scroll-btn{display:none;}}
 
   /* ── Reports ────────────────────────────── */
   section.reports{padding:44px 0 64px;}
@@ -173,7 +222,9 @@
   <div class="wrap">
     <a href="#overview">Overview</a>
     <a href="#methodology">Methodology</a>
+    <a href="#signals">Signals</a>
     <a href="#reports">Reports</a>
+    <span class="nav-indicator" id="nav-indicator"></span>
   </div>
 </nav>
 
@@ -212,6 +263,50 @@
     <p>The dataset exists to ask a narrower question than what things cost: whether these retailers' pricing, stocking and discounting decisions respond to real information — demand revealed through stockouts, moves by competitors, shifts in the exchange rate — or whether they follow fixed seasonal and promotional calendars regardless of what the market is telling them.</p>
     <p>Two external signals are tracked alongside the brand data for this reason: domestic EGP/USD movement, which affects import-dependent retailers directly, and pricing by larger international competitors in the same categories — including EGP/TRY exposure for the Turkish-owned brands in this set. The question in each case is whether a domestic brand's own changes track these signals closely, with a lag, or not at all.</p>
     <p>This is observational, not causal: the dataset can show timing and correlation, not a firm's internal reasoning. It is published here as a public, read-only research instrument — not a commercial product — generated on the same automated schedule as the underlying scrape, with nothing edited by hand.</p>
+    <p>The broader motivation is that markets like this one carry little public disclosure of their own: no published sell-through figures, no mandated pricing transparency, no sector observatory reporting standardised indicators. Systematic, independent monitoring is one of the few ways to observe whether firms act on market information at all, and whether the absence of enforced transparency changes how they price and produce.</p>
+  </div>
+</section>
+
+<section class="signals" id="signals">
+  <div class="wrap">
+    <h2>Selected signals from the full taxonomy</h2>
+    <p class="signals-lede">Drawn from a larger taxonomy of tracked patterns. These six speak most directly to institutional transparency and evidence-based decision-making in a fragmented, lightly-regulated market.</p>
+    <div class="signal-row-wrap">
+      <button class="scroll-btn left" onclick="scrollSignals(-1)" aria-label="Scroll left">‹</button>
+      <div class="signal-row" id="signal-row">
+        <div class="signal-card l1">
+          <span class="signal-tag l1">L1 · Inventory</span>
+          <h3>Dead stock</h3>
+          <p>Stock still sitting at a deep discount after 30+ days — unsold capital, not a managed clearance.</p>
+        </div>
+        <div class="signal-card l1">
+          <span class="signal-tag l1">L1 · Lifecycle</span>
+          <h3>Launch-to-first-discount</h3>
+          <p>A markdown within weeks of launch reads as a planning miss, not a response to real demand.</p>
+        </div>
+        <div class="signal-card l1">
+          <span class="signal-tag l1">L1 · Price</span>
+          <h3>Anchor inflation</h3>
+          <p>A rising "original" price against a flat real one — a discount manufactured, not earned.</p>
+        </div>
+        <div class="signal-card l2">
+          <span class="signal-tag l2">L2 · Product</span>
+          <h3>Promotional strategy decoder</h3>
+          <p>Scores a brand from genuinely deal-driven to systematically deceptive, from the patterns above.</p>
+        </div>
+        <div class="signal-card l2">
+          <span class="signal-tag l2">L2 · Product</span>
+          <h3>Price war early warning</h3>
+          <p>Flags brands discounting in response to each other, before anyone calls it a price war.</p>
+        </div>
+        <div class="signal-card l2">
+          <span class="signal-tag l2">L2 · Product</span>
+          <h3>Supply chain stress index</h3>
+          <p>Restock speed and discount escalation combined — stress visible months before it's public.</p>
+        </div>
+      </div>
+      <button class="scroll-btn right" onclick="scrollSignals(1)" aria-label="Scroll right">›</button>
+    </div>
   </div>
 </section>
 
@@ -265,7 +360,7 @@ const FALLBACK_STATS = {
   days_tracked: 184,
   first_tracked_date: "2026-05-28",
   brands: { total: 26 },
-  products: { total: 69853, last_14d: [63025,63462,64009,64184,64362,64236,64142,63914,63960,64520,64637,65183,64102,63103] },
+  products: { total: 69853, ever_observed: 106641, last_14d: [63025,63462,64009,64184,64362,64236,64142,63914,63960,64520,64637,65183,64102,63103] },
   variants: { total: 709940, in_stock: 233033 }
 };
 let STATS = FALLBACK_STATS;
@@ -340,6 +435,7 @@ function renderMetrics(){
     <div class="metric">
       <div class="num" data-end="${STATS.products.total}">0</div>
       <div class="label">Products catalogued</div>
+      <div class="sub">Live today · ${fmtInt(STATS.products.ever_observed ?? FALLBACK_STATS.products.ever_observed)} observed since tracking began</div>
       <div class="spark">${sparkline(STATS.products.last_14d, '#2E4A7A')}</div>
     </div>
     <div class="metric">
@@ -411,21 +507,50 @@ document.getElementById('search').addEventListener('input', (e) => {
 })();
 renderReports();
 
-/* Scrollspy — highlights the current section in the sticky nav */
+function scrollSignals(direction){
+  const row = document.getElementById('signal-row');
+  if (!row) return;
+  const card = row.querySelector('.signal-card');
+  const step = card ? card.getBoundingClientRect().width + 14 : 254; // card width + gap
+  row.scrollBy({ left: direction * step, behavior: 'smooth' });
+}
+
+/* Scrollspy — slides one indicator progressively between nav items,
+   instead of each link fading its own underline independently. */
 const navLinks = document.querySelectorAll('nav.subnav a');
-const navTargets = ['overview', 'methodology', 'reports']
+const navIndicator = document.getElementById('nav-indicator');
+const navTargets = ['overview', 'methodology', 'signals', 'reports']
   .map(id => document.getElementById(id))
   .filter(Boolean);
 
+function moveIndicatorTo(link){
+  if (!link || !navIndicator) return;
+  navIndicator.style.width = link.offsetWidth + 'px';
+  navIndicator.style.transform = `translateX(${link.offsetLeft}px)`;
+}
+
+function setActiveLink(id){
+  let active = null;
+  navLinks.forEach(a => {
+    const isMatch = a.getAttribute('href') === '#' + id;
+    a.classList.toggle('active', isMatch);
+    if (isMatch) active = a;
+  });
+  moveIndicatorTo(active);
+}
+
 const spy = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
-    if (entry.isIntersecting){
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
-    }
+    if (entry.isIntersecting) setActiveLink(entry.target.id);
   });
 }, { rootMargin: '-45% 0px -50% 0px' });
 
 navTargets.forEach(t => spy.observe(t));
+setActiveLink('overview'); // initial position on load
+window.addEventListener('resize', () => {
+  const current = document.querySelector('nav.subnav a.active');
+  if (current) moveIndicatorTo(current);
+});
 </script>
 
 </body>
