@@ -80,6 +80,8 @@
   .metric .sub{font-size:12.5px;color:var(--ink-soft);line-height:1.5;}
   .metric .spark{margin-top:10px;height:28px;}
   .metric .spark svg{width:100%;height:100%;display:block;}
+  .metric .stockbar{height:6px;border-radius:3px;background:var(--paper-dim);overflow:hidden;margin-top:14px;}
+  .metric .stockbar span{display:block;height:100%;background:var(--ochre);border-radius:3px;}
 
   /* ── About ──────────────────────────────── */
   section.about{padding:40px 0 44px;border-bottom:1px solid var(--line);}
@@ -135,6 +137,8 @@
   table.reports-table td.file a{font-weight:500;text-decoration:none;}
   table.reports-table td.file a:hover{text-decoration:underline;}
   table.reports-table td.scope{color:var(--ink-soft);font-size:13.5px;}
+  table.reports-table .restricted{color:var(--ink-soft);font-style:italic;font-size:13px;}
+  .reports-note{margin-top:16px;font-size:13px;color:var(--ink-soft);max-width:66ch;line-height:1.6;}
   .empty-row td{text-align:center;color:var(--ink-soft);padding:30px 10px;font-size:13.5px;}
 
   footer{border-top:1px solid var(--line);padding:26px 0 40px;}
@@ -228,12 +232,13 @@
 
     <table class="reports-table">
       <thead>
-        <tr><th>Date</th><th>Type</th><th>Scope</th><th>File</th><th>Size</th></tr>
+        <tr><th>Date</th><th>Type</th><th>Scope</th><th>Access</th><th>Size</th></tr>
       </thead>
       <tbody id="reports-body">
         <!-- populated by renderReports() -->
       </tbody>
     </table>
+    <p class="reports-note">Only the sample above is published in full. The rest are listed to show the archive's cadence and coverage — their contents aren't released, since they carry brand-level pricing and sell-through data.</p>
   </div>
 </section>
 
@@ -246,31 +251,34 @@
 
 <script>
 /* ────────────────────────────────────────────────────────────
-   MOCK DATA — replace with:  fetch('./data/stats.json')  and
-   fetch('./data/reports.json')  once the export workflow exists.
-   Shapes below are exactly what those two files should contain.
+   STATS now loads from ./data/stats.json, written by the
+   export_dashboard_stats.py GitHub Action in khabar-engine.
+   FALLBACK_STATS below is a real snapshot (pulled live on
+   2026-11-28) kept only in case that file hasn't been written
+   yet — e.g. before the Action's first run.
+
+   REPORTS is still a hand-written array — it becomes automated
+   once report output has a known storage location to read from.
    ──────────────────────────────────────────────────────────── */
-const STATS = {
-  last_updated: "2026-11-28T12:00:00Z",
-  days_tracked: 148,
-  first_tracked_date: "2026-07-03",
-  brands: {
-    total: 14,
-    breakdown: [["Shopify", 9], ["WooCommerce", 2], ["Custom platform", 3]]
-  },
-  products: { total: 71482, last_14d: [68210,68490,68770,69010,69340,69580,69890,70120,70410,70680,70920,71150,71310,71482] },
-  variants: { total: 612930, last_14d: [588120,591040,593980,596710,599320,601880,603990,605770,607420,608950,610280,611420,612180,612930] }
+const FALLBACK_STATS = {
+  last_updated: "2026-11-28T14:00:00Z",
+  days_tracked: 184,
+  first_tracked_date: "2026-05-28",
+  brands: { total: 26 },
+  products: { total: 69853, last_14d: [63025,63462,64009,64184,64362,64236,64142,63914,63960,64520,64637,65183,64102,63103] },
+  variants: { total: 709940, in_stock: 233033 }
 };
+let STATS = FALLBACK_STATS;
 
 const REPORTS = [
-  { date: "2026-11-28", type: "order", scope: "All brands · all categories", file: "order_report_2026-11-28.html", size: "212 KB", url: "#" },
-  { date: "2026-11-28", type: "stock", scope: "All brands · clearance risk", file: "stock_report_2026-11-28.html", size: "188 KB", url: "#" },
-  { date: "2026-11-21", type: "order", scope: "All brands · all categories", file: "order_report_2026-11-21.html", size: "205 KB", url: "#" },
-  { date: "2026-11-21", type: "stock", scope: "All brands · clearance risk", file: "stock_report_2026-11-21.html", size: "179 KB", url: "#" },
-  { date: "2026-11-14", type: "order", scope: "LC Waikiki, DeFacto, Town Team", file: "order_report_2026-11-14.html", size: "198 KB", url: "#" },
-  { date: "2026-11-14", type: "stock", scope: "All brands · clearance risk", file: "stock_report_2026-11-14.html", size: "182 KB", url: "#" },
-  { date: "2026-11-07", type: "order", scope: "All brands · all categories", file: "order_report_2026-11-07.html", size: "201 KB", url: "#" },
-  { date: "2026-11-07", type: "stock", scope: "All brands · clearance risk", file: "stock_report_2026-11-07.html", size: "175 KB", url: "#" }
+  { date: "2026-11-28", type: "order", scope: "All brands · all categories", size: "212 KB", access: "sample", url: "./reports/sample-order-report.html" },
+  { date: "2026-11-28", type: "stock", scope: "All brands · clearance risk", size: "188 KB", access: "restricted" },
+  { date: "2026-11-21", type: "order", scope: "All brands · all categories", size: "205 KB", access: "restricted" },
+  { date: "2026-11-21", type: "stock", scope: "All brands · clearance risk", size: "179 KB", access: "restricted" },
+  { date: "2026-11-14", type: "order", scope: "All brands · all categories", size: "198 KB", access: "restricted" },
+  { date: "2026-11-14", type: "stock", scope: "All brands · clearance risk", size: "182 KB", access: "restricted" },
+  { date: "2026-11-07", type: "order", scope: "All brands · all categories", size: "201 KB", access: "restricted" },
+  { date: "2026-11-07", type: "stock", scope: "All brands · clearance risk", size: "175 KB", access: "restricted" }
 ];
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -315,6 +323,8 @@ function renderMetrics(){
   document.getElementById('meta-days').textContent = fmtInt(STATS.days_tracked);
   document.getElementById('meta-updated').textContent = fmtRelative(STATS.last_updated);
 
+  const inStockPct = Math.round((STATS.variants.in_stock / STATS.variants.total) * 100);
+
   const grid = document.getElementById('metric-grid');
   grid.innerHTML = `
     <div class="metric">
@@ -325,7 +335,7 @@ function renderMetrics(){
     <div class="metric">
       <div class="num" data-end="${STATS.brands.total}">0</div>
       <div class="label">Brands monitored</div>
-      <div class="sub">${STATS.brands.breakdown.map(b=>`${b[0]} ${b[1]}`).join(' · ')}</div>
+      <div class="sub">Across Shopify, WooCommerce and custom retail platforms.</div>
     </div>
     <div class="metric">
       <div class="num" data-end="${STATS.products.total}">0</div>
@@ -335,7 +345,8 @@ function renderMetrics(){
     <div class="metric">
       <div class="num" data-end="${STATS.variants.total}">0</div>
       <div class="label">Size / colour variants tracked</div>
-      <div class="spark">${sparkline(STATS.variants.last_14d, '#A6722B')}</div>
+      <div class="stockbar" role="img" aria-label="${inStockPct}% currently in stock"><span style="width:${inStockPct}%"></span></div>
+      <div class="sub">${inStockPct}% in stock today</div>
     </div>
   `;
   grid.querySelectorAll('.num').forEach(el => animateValue(el, parseInt(el.dataset.end, 10)));
@@ -366,7 +377,11 @@ function renderReports(){
       <td class="date" data-label="Date">${fmtDate(r.date)}</td>
       <td class="type" data-label="Type"><span class="pill ${r.type}">${r.type === 'order' ? 'Order' : 'Stock'}</span></td>
       <td class="scope" data-label="Scope">${r.scope}</td>
-      <td class="file" data-label="File"><a href="${r.url}">${r.file}</a></td>
+      <td class="file" data-label="Access">${
+        r.access === 'sample'
+          ? `<a href="${r.url}">View sample</a>`
+          : `<span class="restricted">Restricted</span>`
+      }</td>
       <td class="size" data-label="Size">${r.size}</td>
     </tr>
   `).join('');
@@ -385,7 +400,15 @@ document.getElementById('search').addEventListener('input', (e) => {
   renderReports();
 });
 
-renderMetrics();
+(async function loadStats(){
+  try {
+    const res = await fetch('./data/stats.json', { cache: 'no-store' });
+    if (res.ok) STATS = await res.json();
+  } catch (e) {
+    // data/stats.json not published yet — FALLBACK_STATS is used instead
+  }
+  renderMetrics();
+})();
 renderReports();
 
 /* Scrollspy — highlights the current section in the sticky nav */
