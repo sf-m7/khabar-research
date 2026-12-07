@@ -1,13 +1,13 @@
 {
-  "last_updated": "2026-12-06T20:36:18Z",
-  "days_tracked": 192,
+  "last_updated": "2026-12-07T08:21:21Z",
+  "days_tracked": 193,
   "first_tracked_date": "2026-05-28",
   "brands": {
     "total": 26
   },
   "products": {
-    "total": 70133,
-    "ever_observed": 107977,
+    "total": 70287,
+    "ever_observed": 108041,
     "last_14d": [
       63914,
       63960,
@@ -23,11 +23,12 @@
       64279,
       65140,
       64802,
-      64834
+      65053,
+      52697
     ]
   },
   "variants": {
-    "total": 723264,
-    "in_stock": 237455
+    "total": 723575,
+    "in_stock": 237411
   }
 }
